@@ -181,7 +181,10 @@ class RuntimeGuard:
         with self.session._lock:
             if self.session._state.get("review_pending") and any(
                     math.isfinite(r) and msg.range_min <= r <= msg.range_max for r in msg.ranges):
-                self.review.record("Lidar", stamp_ns(msg.header.stamp))
+                stamp = stamp_ns(msg.header.stamp)
+                self.review.record("Lidar", stamp)
+                if self.session._state.get("paused") and self.guard.previous:
+                    self.review.paused_scan(stamp, self.guard.previous[0])
 
     def observe_progress(self, msg):
         with self.session._lock:
@@ -322,10 +325,12 @@ class RuntimeGuard:
                 self.session._wake.set()
 
     def acknowledge_correction(self):
-        # Called under the session lock after the worker rejects the snapshot.
-        if isinstance(self.pose_fault, PoseCorrection):
-            self.review = ReviewEvidence(self.guard.previous[0])
-            self.pose_fault = None
+        # Called under the session lock after a protection is latched. The
+        # fault remains recorded in the session error, while live evidence is
+        # reset so review_blocker can validate fresh data before resume.
+        self.review = ReviewEvidence(self.guard.previous[0] if self.guard.previous else 0)
+        self.pose_fault = None
+        self.odom_fault = None
 
     def review_blocker(self):
         """Called under the session lock. Keep the last valid motion reference."""
