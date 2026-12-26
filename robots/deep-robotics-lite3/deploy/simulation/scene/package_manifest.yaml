@@ -1,7 +1,7 @@
 manifestVersion: 1
 
 package:
-  name: com.robonix.system.scene
+  name: robonix.system.scene
   version: 0.1.0-lite3-sim
   vendor: robonix
   description: Robonix Scene geometric/visual runtime for Lite3 simulation.
