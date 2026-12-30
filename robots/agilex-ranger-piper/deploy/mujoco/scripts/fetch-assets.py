@@ -2,6 +2,7 @@
 """Download deployment runtime assets from the immutable Hub catalogue."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import os
@@ -22,11 +23,22 @@ def digest(path):
 
 def main():
     root = Path(__file__).resolve().parents[1]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--asset-id', help='Install only the named asset')
+    parser.add_argument('--output-dir', type=Path, default=root)
+    args = parser.parse_args()
+    assets = json.loads((root / 'assets.lock.json').read_text())['assets']
+    if args.asset_id is not None:
+        assets = [asset for asset in assets if asset['asset_id'] == args.asset_id]
+        if not assets:
+            parser.error('Unknown asset ID: ' + args.asset_id)
+
     cache = Path(os.environ.get('ROBONIX_ASSETS_CACHE', Path.home() / '.cache/robonix/assets'))
     cache.mkdir(parents=True, exist_ok=True)
-    for asset in json.loads((root / 'assets.lock.json').read_text())['assets']:
+    for asset in assets:
         archive = cache / (asset['sha256'] + '.zip')
         if not archive.is_file() or digest(archive) != asset['sha256']:
+            print('Downloading ' + asset['asset_id'], flush=True)
             fd, name = tempfile.mkstemp(prefix='download-', suffix='.part', dir=cache)
             try:
                 with os.fdopen(fd, 'wb') as target, urlopen(asset['url'], timeout=600) as source:
@@ -41,7 +53,7 @@ def main():
                 relative = Path(name)
                 if relative.is_absolute() or '..' in relative.parts:
                     raise ValueError('Invalid asset path: ' + name)
-                target = root / relative
+                target = args.output_dir / relative
                 target.parent.mkdir(parents=True, exist_ok=True)
                 fd, temporary = tempfile.mkstemp(prefix=target.name + '.', dir=target.parent)
                 try:

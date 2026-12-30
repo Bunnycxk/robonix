@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lite3 · MuJoCo Robonix</title>
+  <style>
+    body { margin: 0; overflow: hidden; touch-action: none; }
+    #lite3-panel { position: fixed; left: 12px; bottom: 12px; z-index: 20; padding: 12px;
+      background: #10141cdc; color: white; border-radius: 8px; font: 13px system-ui; }
+    #lite3-status { margin-bottom: 8px; }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "./node_modules/three/build/three.module.js",
+      "three/addons/": "./node_modules/three/examples/jsm/",
+      "@sparkjsdev/spark": "./node_modules/@sparkjsdev/spark/dist/spark.module.js"
+    } }
+  </script>
+</head>
+<body>
+  <div id="lite3-panel">
+    <div id="lite3-status">Connecting to Lite3…</div>
+    <button onclick="lite3Viewer.action('stand')">Stand</button>
+    <button onclick="lite3Viewer.action('lie_down')">Lie down</button>
+    <button onclick="lite3Viewer.action('reset')">Reset</button>
+    <button onclick="lite3Viewer.action('emergency_stop')">E-stop</button>
+    <button onclick="lite3Viewer.action('pause')">Pause</button>
+    <button onclick="lite3Viewer.action('resume')">Resume</button>
+  </div>
+  <div id="appbody" style="position:absolute"></div>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

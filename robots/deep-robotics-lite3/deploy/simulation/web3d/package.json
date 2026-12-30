@@ -1,0 +1,30 @@
+{
+  "name": "robonix-lite3-web3d",
+  "version": "3.3.8",
+  "private": true,
+  "type": "module",
+  "description": "Robonix Lite3 Web3D MuJoCo viewer",
+  "scripts": {
+    "serve": "python3 ./scripts/serve.py --port 5180 --bind 0.0.0.0"
+  },
+  "keywords": [
+    "mujoco",
+    "robonix",
+    "robotics",
+    "wasm",
+    "native"
+  ],
+  "author": "Chen Yanting",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@sparkjsdev/spark": "^2.0.0",
+    "mujoco-js": "^0.0.7",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.62.1"
+  }
+}

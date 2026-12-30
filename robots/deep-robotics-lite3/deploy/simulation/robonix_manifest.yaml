@@ -65,7 +65,7 @@ system:
     web_port: 50107
 
 primitive:
-  - name: lite3_quadruped
+    name: lite3_quadruped
     path: ${ROBONIX_SOURCE_PATH}/primitives/chassis/deep_robotics_lite3
     config:
       backend: simulation
@@ -77,14 +77,14 @@ primitive:
       sentinel_timeout_s: 30.0
       use_sim_time: true
 
-  - name: lite3_sim_lidar
+    name: lite3_sim_lidar
     path: ${ROBONIX_SOURCE_PATH}/robots/deep-robotics-lite3/deploy/simulation/providers/lidar
     config:
       scan_topic: /scanner/scan
       cloud_topic: /scanner/cloud
       sentinel_timeout_s: 30.0
 
-  - name: lite3_sim_camera
+    name: lite3_sim_camera
     path: ${ROBONIX_SOURCE_PATH}/robots/deep-robotics-lite3/deploy/simulation/providers/camera
     config:
       rgb_topic: /camera/color/image_raw
@@ -92,9 +92,7 @@ primitive:
       sentinel_timeout_s: 30.0
 
 service:
-  # Active profile: 2D pose-graph SLAM plus static Top-K global scan matching.
-  # If a stationary scan is ambiguous, AMCL provides the motion-based fallback.
-  - name: mapping
+    name: mapping
     path: ${ROBONIX_SOURCE_PATH}/services/mapping
     config:
       algo: slam_toolbox
@@ -103,13 +101,9 @@ service:
       base_frame: base_link
       odom_frame: odom
       use_sim_time: true
-      # First build a map in mapping mode and save it as lite3_house_187.
-      # For a cold-start global-localization test, replace the next line with:
-      # map_mode: localization
+      map_mode: mapping
+      # After saving a map, change map_mode to localization and set its ID.
       # map_id: lite3_house_187
-      map_mode: localization
-      map_id: lite3_house_manual_v1
-      # map_mode: mapping
       slam_toolbox_params:
         min_travel_m: 0.10
         min_heading_rad: 0.10
@@ -138,7 +132,7 @@ service:
   #       lidar2d: lite3_sim_lidar
   #       odom: lite3_quadruped
 
-  - name: nav2
+    name: nav2
     path: ${ROBONIX_SOURCE_PATH}/services/navigation
     config:
       params_file: config/nav2_params_lite3_sim.yml
@@ -157,6 +151,6 @@ service:
         scan: lite3_sim_lidar
 
 skill:
-  - name: explore
+    name: explore
     path: ${ROBONIX_SOURCE_PATH}/skills/explore
     config: {}

@@ -1,14 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
-cd "$(dirname "$0")"
-revision=c47dc8b6e35e441338eae50dabdd727311ad9343
-digest=01af00523736fd48635ae6de7089afa1173585ee484c2d6106fad12d826f8bb1
-mkdir -p .cache
-repo=${1:-.cache/assets.git}
-if [[ $# == 0 ]]; then
-  git init --bare -q "$repo"
-  git -C "$repo" fetch --depth=1 https://github.com/syswonder/robot-deep_robotics-lite3.git "$revision"
-fi
-git -C "$repo" archive --format=tar "$revision" sim/web3d sim/patches > .cache/assets.tar
-echo "$digest  .cache/assets.tar" | sha256sum -c -
-tar -xf .cache/assets.tar --strip-components=1 -C .cache
+
+SIM_DIR="$(cd "$(dirname "$0")" && pwd)"
+cd "$SIM_DIR"
+
+scene="assets/environments/scenesmith_house_187"
+viewer="$SIM_DIR/.cache/web3d"
+
+mkdir -p "$viewer"
+rm -f "$viewer/main.js" "$viewer/Lite3StateClient.js"
+cp -a "$SIM_DIR/web3d/src" "$SIM_DIR/web3d/package.json" "$SIM_DIR/web3d/package-lock.json" "$SIM_DIR/web3d/LICENSE" "$viewer/"
+python3 "$SIM_DIR/fetch-hub-assets.py" \
+  --asset-id agilex-ranger-piper-mujoco-scenesmith-house-187 \
+  --output-dir "$viewer"
+cp "$SIM_DIR/$scene/NOTICE.md" "$SIM_DIR/$scene/index.json" \
+   "$SIM_DIR/$scene/objects.xml" "$SIM_DIR/$scene/scene.xml" \
+   "$SIM_DIR/$scene/spawn.json" "$viewer/$scene/"
+cp "$SIM_DIR/web3d/index.html" "$viewer/"

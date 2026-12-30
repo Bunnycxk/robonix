@@ -1,5 +1,5 @@
 mujoco==3.3.7
-numpy>=1.23,<2
+numpy>=1.26,<2
 Pillow>=10,<12
 grpcio==1.80.0
 protobuf==6.33.6

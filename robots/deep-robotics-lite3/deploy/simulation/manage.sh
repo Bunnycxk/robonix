@@ -68,9 +68,9 @@ prepare_web3d() {
 
 prepare_sources() {
   apply_patch_idempotently "$VENDOR_DIR" \
-    "$SIM_DIR/.cache/patches/lite3-controller.patch" Lite3_rl_deploy
+    "$SIM_DIR/patches/lite3-controller.patch" Lite3_rl_deploy
   apply_patch_idempotently "$MODEL_DIR" \
-    "$SIM_DIR/.cache/patches/simulated-sensors.patch" deep_robotics_model
+    "$SIM_DIR/patches/simulated-sensors.patch" deep_robotics_model
 }
 
 build_controller() {
@@ -86,8 +86,10 @@ build_controller() {
 
 case "${1:-}" in
   build)
-    prepare_web3d
     prepare_sources
+    "$SIM_DIR/fetch-assets.sh"
+    python3 "$SIM_DIR/prepare-model.py" "$MODEL_DIR/Lite3/Lite3_mjcf/mjcf/Lite3.xml"
+    prepare_web3d
     compose build
     build_controller
     ;;

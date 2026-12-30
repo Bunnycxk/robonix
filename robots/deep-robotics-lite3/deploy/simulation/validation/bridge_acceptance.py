@@ -90,17 +90,19 @@ def main() -> None:
     rclpy.init()
     node = Acceptance()
     started = time.monotonic()
+    next_command = 0.8
     try:
         while time.monotonic() - started < 4.0:
             elapsed = time.monotonic() - started
-            if 0.8 < elapsed < 1.8:
+            # Pace commands without blocking callbacks from the six subscriptions.
+            if next_command <= elapsed < 1.8:
                 command = Twist()
                 command.linear.x = 0.12
                 command.linear.y = -0.05
                 command.angular.z = 0.20
                 node.publisher.publish(command)
+                next_command = elapsed + 0.03
             rclpy.spin_once(node, timeout_sec=0.02)
-            time.sleep(0.03)
     finally:
         node.destroy_node()
         rclpy.shutdown()
