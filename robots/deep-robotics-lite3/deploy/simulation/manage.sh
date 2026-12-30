@@ -74,8 +74,14 @@ prepare_sources() {
 }
 
 build_controller() {
-  compose run --rm lite3-sim bash -lc '
+  compose run --rm -e ROBONIX_DEPLOY_DIR lite3-sim bash -lc '
+    set -eo pipefail
     source /opt/ros/humble/setup.bash
+    (
+      mkdir -p "$ROBONIX_DEPLOY_DIR/deploy/simulation/rbnx-build/gateway"
+      cd "$ROBONIX_DEPLOY_DIR/deploy/simulation/rbnx-build/gateway"
+      colcon build --base-paths /workspace/robonix/services/client_gateway/rbnx-build/codegen/ros2_idl/src/map --packages-select map
+    )
     cmake -S . -B build-simulation \
       -DBUILD_PLATFORM=x86 \
       -DBUILD_SIM=ON \

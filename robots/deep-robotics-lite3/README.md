@@ -43,3 +43,9 @@ Set `VLM_BASE_URL`, `VLM_API_KEY` and `VLM_MODEL` in `.env` before starting the 
 ```
 
 Simulation uses deploy/simulation/robonix_manifest.yaml, domain 42 and Fast DDS. The bridge provides synthetic camera and lidar streams. The chassis backend uses ROS topics in the container and requires no motion host address.
+
+## Robonix Client
+
+Run `robonix-client --robot-host 127.0.0.1` on the deployment host after boot. Both modes bind [Client Gateway](../../services/client_gateway/README.md) to `127.0.0.1:7870`. Rebuild the simulation image with `./build.sh --mode simulation` to install the Gateway dependencies.
+
+Simulation enables limited velocity and step commands for `lite3_quadruped`. Hardware leaves Gateway motion controls locked. Set `controllers` and `move_limits` in the hardware manifest only after verifying safe limits and an independent stop.

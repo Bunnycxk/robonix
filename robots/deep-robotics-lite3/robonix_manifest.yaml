@@ -132,6 +132,12 @@ primitive:
       listen_port: 60002
 
 service:
+  - name: client_gateway
+    path: ${ROBONIX_SOURCE_PATH}/services/client_gateway
+    config:
+      host: 127.0.0.1
+      port: 7870
+
   # Only for the optional slam_toolbox profile below: it needs a scan before
   # Nav2 starts. When enabling this service, also disable Nav2 scan_projection
   # and use topic_remap.scan: /scanner/scan to avoid two scan publishers.
