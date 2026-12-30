@@ -65,7 +65,7 @@ system:
     web_port: 50107
 
 primitive:
-    name: lite3_quadruped
+  - name: lite3_quadruped
     path: ${ROBONIX_SOURCE_PATH}/primitives/chassis/deep_robotics_lite3
     config:
       backend: simulation
@@ -77,14 +77,14 @@ primitive:
       sentinel_timeout_s: 30.0
       use_sim_time: true
 
-    name: lite3_sim_lidar
+  - name: lite3_sim_lidar
     path: ${ROBONIX_SOURCE_PATH}/robots/deep-robotics-lite3/deploy/simulation/providers/lidar
     config:
       scan_topic: /scanner/scan
       cloud_topic: /scanner/cloud
       sentinel_timeout_s: 30.0
 
-    name: lite3_sim_camera
+  - name: lite3_sim_camera
     path: ${ROBONIX_SOURCE_PATH}/robots/deep-robotics-lite3/deploy/simulation/providers/camera
     config:
       rgb_topic: /camera/color/image_raw
@@ -92,18 +92,16 @@ primitive:
       sentinel_timeout_s: 30.0
 
 service:
-    name: client_gateway
+  - name: client_gateway
     path: ${ROBONIX_SOURCE_PATH}/services/client_gateway
     manifest: package_manifest.lite3.yaml
     config:
-      host: 127.0.0.1
-      port: 7870
       controllers:
         lite3_quadruped: {linear_x_max_mps: 0.35, linear_y_max_mps: 0, angular_z_max_rad_s: 0.5}
       move_limits:
         lite3_quadruped: {forward_m: 0.1, rotate_deg: 15}
 
-    name: mapping
+  - name: mapping
     path: ${ROBONIX_SOURCE_PATH}/services/mapping
     config:
       algo: slam_toolbox
@@ -143,7 +141,7 @@ service:
   #       lidar2d: lite3_sim_lidar
   #       odom: lite3_quadruped
 
-    name: nav2
+  - name: nav2
     path: ${ROBONIX_SOURCE_PATH}/services/navigation
     config:
       params_file: config/nav2_params_lite3_sim.yml
@@ -162,6 +160,6 @@ service:
         scan: lite3_sim_lidar
 
 skill:
-    name: explore
+  - name: explore
     path: ${ROBONIX_SOURCE_PATH}/skills/explore
     config: {}
